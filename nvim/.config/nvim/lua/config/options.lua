@@ -13,17 +13,11 @@ vim.opt.wrap = true
 vim.opt.title = true
 vim.opt.titlestring = "%{v:lua.require'util.claude_status'.title_prefix()}nvim: %{fnamemodify(getcwd(), ':t')}"
 
--- Make Claude Code use its classic (main-screen) renderer inside Neovim terminals,
--- so its output lands in scrollback and can be scrolled/selected in normal mode
-vim.env.CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1"
-vim.opt.scrollback = 100000
-
--- Neovim 0.13-dev bug: the first read of a hidden buffer's option in a session (plugins like bufferline do
--- this all the time) resizes the current terminal to the full editor width, and Claude redraws badly after
--- a resize. Doing that first read now, before any terminal exists, makes it harmless.
-local scratch = vim.api.nvim_create_buf(false, true)
-local _ = vim.bo[scratch].buftype
-vim.api.nvim_buf_delete(scratch, { force = true })
+-- Claude Code in Neovim terminals: always its fullscreen renderer, repainted in full every frame. Opening a
+-- picker or a split can resize a terminal and undo it before Claude is told, which shifts the screen by a row;
+-- a renderer that only sends changes then types on the wrong line. How to scroll it: see README.md.
+vim.env.CLAUDE_CODE_NO_FLICKER = "1"
+vim.env.CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT = "1"
 
 -- Keep the markdown-preview browser tab open when switching to another buffer
 vim.g.mkdp_auto_close = 0

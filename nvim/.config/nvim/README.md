@@ -40,6 +40,8 @@ Terminal buffers show a custom label instead of `<pid>:/usr/bin/zsh`. Run `:Tn <
 
 When a Claude Code terminal I'm not looking at needs input, its tab icon becomes a bell, the window title gets a 🔔 (visible in Alt+Tab) and a desktop alert pops up. When Claude finishes, only the icon changes, to a check. Marks clear once the terminal is in view. Claude's hooks (`claude/.claude/settings.json`) report the state through `claude/.claude/hooks/nvim-status.sh`, and `lua/util/claude_status.lua` does the rest. Needs Linux (`/proc`) and `notify-send`.
 
+Claude Code always uses its fullscreen renderer inside Neovim (set in `lua/config/options.lua`), so its output is not in the terminal buffer. To scroll it with vim keys, press `<C-o>` in terminal mode: `j`/`k`, `<C-u>`/`<C-d>`, `g`/`G`, `{`/`}` (previous/next prompt) and `/` to search. `v` opens the whole conversation in nvim, `q` goes back to the prompt. A resumed session doesn't load messages from before a `/compact`; they stay in the `.jsonl` file Claude points to.
+
 #### ⬩ [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)
 
 Renders markdown in the buffer, enabled through the LazyVim `lang.markdown` extra. Rendering is off by default; toggle it with `<leader>um`.

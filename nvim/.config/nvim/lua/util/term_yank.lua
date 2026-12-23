@@ -88,8 +88,12 @@ function M.yank()
   else
     local top = math.min(from[2], to[2])
     local full = vim.api.nvim_buf_get_lines(0, top - 1, top - 1 + #lines, true)
-    -- Claude wraps at the terminal's width, which can be wider than this window (see util/term_size.lua)
-    local width = require("util.term_size").width(vim.api.nvim_get_current_buf())
+    -- Claude wraps at the terminal's width: that of the widest window showing it
+    local width = 0
+    for _, win in ipairs(vim.fn.win_findbuf(vim.api.nvim_get_current_buf())) do
+      local info = vim.fn.getwininfo(win)[1]
+      width = math.max(width, info.width - info.textoff)
+    end
     text = M.clean_lines(lines, full, mode == "v", width)
   end
 

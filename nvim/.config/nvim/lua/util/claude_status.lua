@@ -33,7 +33,7 @@ local function set(buf, status)
   vim.o.titlestring = vim.o.titlestring -- re-evaluates the title now
 end
 
--- Buffers on screen. Skips hidden floats: util/term_size.lua keeps one for every running Claude.
+-- Buffers on screen, so not those in hidden floats
 local function visible_bufs()
   local bufs = {}
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
