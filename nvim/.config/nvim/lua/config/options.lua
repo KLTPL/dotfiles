@@ -8,9 +8,10 @@ vim.opt.winbar = "%=%m %f"
 
 vim.opt.wrap = true
 
--- Show "nvim: <project>" as the window title so it is easy to find in Alt+Tab
+-- Show "nvim: <project>" as the window title so it is easy to find in Alt+Tab,
+-- with a bell in front while a Claude terminal waits for input
 vim.opt.title = true
-vim.opt.titlestring = "nvim: %{fnamemodify(getcwd(), ':t')}"
+vim.opt.titlestring = "%{v:lua.require'util.claude_status'.title_prefix()}nvim: %{fnamemodify(getcwd(), ':t')}"
 
 -- Make Claude Code use its classic (main-screen) renderer inside Neovim terminals,
 -- so its output lands in scrollback and can be scrolled/selected in normal mode

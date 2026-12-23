@@ -15,13 +15,14 @@ return {
     end
 
     -- bufferline's own terminal branch never fires, so give terminals an icon explicitly:
-    -- the one registered for their :TermName label, else the shell icon
+    -- Claude's status when it needs attention, else the one registered for their :TermName label, else the shell icon
     opts.options.get_element_icon = function(icon_opts)
       if icon_opts.type == "terminal" then
         -- icon_opts carries no buffer number, only the path, so find the buffer by name
         for _, buf in ipairs(vim.api.nvim_list_bufs()) do
           if vim.api.nvim_buf_get_name(buf) == icon_opts.path then
-            local custom = require("util.term_name").icon(vim.b[buf].term_name)
+            local custom = require("util.claude_status").icon(buf)
+              or require("util.term_name").icon(vim.b[buf].term_name)
             if custom then
               return custom.icon, custom.hl
             end

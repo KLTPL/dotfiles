@@ -38,6 +38,8 @@ I use it to move tabpage labels (numbers you see on the top right buffer powerd 
 
 Terminal buffers show a custom label instead of `<pid>:/usr/bin/zsh`. Run `:Tn <label>` (or `:TermName <label>`, Tab-completes known labels) in a terminal to set it (defaults to `term <bufnr>`). Running `claude` in an unlabelled terminal labels it automatically as `claude 1`, `claude 2`, ...; hand-set labels are never overridden and get a number only when taken. Labels listed in `lua/config/term_icons.lua` (`claude`, `interactive`, `exec`, `logs`) get their own icon, numbered ones included; `<leader>Tc` opens Claude Code in a new labelled terminal. The commands and auto-labelling live in `lua/util/term_name.lua`, the display logic in `lua/plugins/bufferline.lua`.
 
+When a Claude Code terminal I'm not looking at needs input, its tab icon becomes a bell, the window title gets a 🔔 (visible in Alt+Tab) and a desktop alert pops up. When Claude finishes, only the icon changes, to a check. Marks clear once the terminal is in view. Claude's hooks (`claude/.claude/settings.json`) report the state through `claude/.claude/hooks/nvim-status.sh`, and `lua/util/claude_status.lua` does the rest. Needs Linux (`/proc`) and `notify-send`.
+
 #### ⬩ [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim)
 
 Renders markdown in the buffer, enabled through the LazyVim `lang.markdown` extra. Rendering is off by default; toggle it with `<leader>um`.
