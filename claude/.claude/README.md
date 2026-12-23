@@ -65,10 +65,11 @@ One skill per job, so they don't give Claude conflicting rules:
 
 ### Skipped skills, and when to revisit them
 
-- [taste-skill](https://github.com/leonxlnx/taste-skill): preset styles (minimalist, brutalist, agency look). When I want a specific named style quickly.
+- [taste-skill](https://github.com/leonxlnx/taste-skill): full site-building workflow (layout picker, copy rules, Chrome checks). Does the same job as frontend-design with conflicting rules. Only for its rendered-page checker, in a single project. The old preset styles (minimalist, brutalist) moved to [taste-skill-classics](https://github.com/Leonxlnx/taste-skill-classics).
 - [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): style, palette and font databases. Only if I have no idea where to start; reference sites do the same job.
 - [impeccable](https://github.com/pbakaus/impeccable): 24 review and polish commands, but it installs its own binary and hooks, and overlaps with frontend-design.
 - [interface-design](https://github.com/Dammyjay93/interface-design): for dashboards and admin apps, not websites.
+- [awesome-design-md](https://github.com/VoltAgent/awesome-design-md): not a skill, 134 `DESIGN.md` files describing real sites' looks. When I want one brand's feel: copy one file into the project as a reference and check it against the live site, some are outdated. Don't commit the file to a public repo, the license forbids it.
 
 Don't enable many design skills globally. Their descriptions overlap, so Claude may load two with conflicting rules. Enable a style skill only in the project that needs it.
 
