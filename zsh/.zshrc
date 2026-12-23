@@ -231,3 +231,6 @@ esac
 
 # Machine-local secrets (API keys, e.g. UNSPLASH_ACCESS_KEY); not tracked in dotfiles.
 [[ ! -f ~/.secrets.zsh ]] || source ~/.secrets.zsh
+
+# zoxide: `z <part of name>` jumps to a visited directory, `zi` picks one with fzf. Keep at the end.
+(( ! $+commands[zoxide] )) || eval "$(zoxide init zsh)"
