@@ -94,7 +94,10 @@ local function map(buf, term)
   for lhs, flags in pairs({ ["{"] = "bW", ["}"] = "W" }) do
     vim.keymap.set({ "n", "x" }, lhs, function()
       for _ = 1, vim.v.count1 do
-        vim.fn.search("^❯ ", flags)
+        if vim.fn.search("^❯ ", flags) == 0 and flags == "W" then
+          vim.cmd("normal! Gzb") -- past the latest prompt: the end of the chat
+          return
+        end
       end
       vim.cmd("normal! zt")
     end, { buffer = buf, desc = (flags == "W" and "Next" or "Previous") .. " prompt" })
