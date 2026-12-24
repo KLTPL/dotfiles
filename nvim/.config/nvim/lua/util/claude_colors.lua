@@ -114,13 +114,15 @@ local function paint_layout(buf, lines, messages)
       blocks[#blocks + 1] = i
     elseif result then
       mark(buf, i - 1, 0, #"  ⎿", "ClaudeDim", 100)
-      path = result:match("^Updated (.+) %+%d+ %-%d+") or path
-      local signs = result:find("^Updated ") or result:find("^Added %d") or result:find("^Removed %d")
+      local action, file = result:match("^(%u%l+) (.-) [+-]%d+")
+      local bash_edit = action == "Updated" or action == "Created" or action == "Deleted"
+      path = bash_edit and file or path
+      local signs = bash_edit or result:find("^Added %d") or result:find("^Removed %d")
       if signs or result:find("^Wrote %d") then
         for from, to in line:gmatch("()%d+()") do
           mark(buf, i - 1, from - 1, to - 1, "ClaudeBold", 100)
         end
-        local next_row, job = paint_diff(buf, lines, i + 1, path, signs ~= nil)
+        local next_row, job = paint_diff(buf, lines, i + 1, path, signs and true or false)
         jobs[#jobs + 1] = job and { i, job }
         i = next_row - 1
       end
@@ -153,12 +155,12 @@ local function paint_layout(buf, lines, messages)
   return jobs
 end
 
---- Colors the chat `lines` in `buf`, starting around row `near`. `session`: path of its .jsonl file, if known
-function M.apply(buf, lines, near, session)
+--- Colors the chat `lines` in `buf`, starting around row `near`. `messages`: from util/claude_markdown.lua
+function M.apply(buf, lines, near, messages)
   for name, attrs in pairs(GROUPS) do
     vim.api.nvim_set_hl(0, name, attrs)
   end
-  local jobs = paint_layout(buf, lines, session and markdown.read_messages(session) or {})
+  local jobs = paint_layout(buf, lines, messages)
   table.sort(jobs, function(a, b)
     return math.abs(a[1] - near) < math.abs(b[1] - near)
   end)
