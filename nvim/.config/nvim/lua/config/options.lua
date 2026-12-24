@@ -18,6 +18,8 @@ vim.opt.titlestring = "%{v:lua.require'util.claude_status'.title_prefix()}nvim: 
 -- a renderer that only sends changes then types on the wrong line. How to scroll it: see README.md.
 vim.env.CLAUDE_CODE_NO_FLICKER = "1"
 vim.env.CLAUDE_CODE_ALT_SCREEN_FULL_REPAINT = "1"
+-- Lets <C-o> open its chat as a buffer here instead of in a nested nvim (lua/util/claude_transcript.lua)
+vim.env.VISUAL = vim.fn.stdpath("config") .. "/bin/claude-editor"
 
 -- Keep the markdown-preview browser tab open when switching to another buffer
 vim.g.mkdp_auto_close = 0

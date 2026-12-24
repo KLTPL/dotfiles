@@ -1,0 +1,11 @@
+#!/bin/sh
+# $VISUAL inside Neovim terminals (set in lua/config/options.lua). Claude Code's transcript opens as a buffer in the
+# Neovim that hosts it (lua/util/claude_transcript.lua); anything else (prompts, git commits) gets a blocking nvim.
+case "$1" in
+*/cc-transcript-*.txt)
+  [ -S "$NVIM" ] &&
+    [ "$(nvim --headless --server "$NVIM" --remote-expr "v:lua.require'util.claude_transcript'.open('$1', $PPID)" 2>&1)" = "ok" ] &&
+    exit 0
+  ;;
+esac
+exec nvim "$@"

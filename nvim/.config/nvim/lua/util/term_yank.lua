@@ -88,11 +88,13 @@ function M.yank()
   else
     local top = math.min(from[2], to[2])
     local full = vim.api.nvim_buf_get_lines(0, top - 1, top - 1 + #lines, true)
-    -- Claude wraps at the terminal's width: that of the widest window showing it
-    local width = 0
-    for _, win in ipairs(vim.fn.win_findbuf(vim.api.nvim_get_current_buf())) do
-      local info = vim.fn.getwininfo(win)[1]
-      width = math.max(width, info.width - info.textoff)
+    -- Claude wraps at the terminal's width: that of the widest window showing it. Its transcript has its own width.
+    local width = vim.b.claude_wrap_width or 0
+    if width == 0 then
+      for _, win in ipairs(vim.fn.win_findbuf(vim.api.nvim_get_current_buf())) do
+        local info = vim.fn.getwininfo(win)[1]
+        width = math.max(width, info.width - info.textoff)
+      end
     end
     text = M.clean_lines(lines, full, mode == "v", width)
   end
@@ -101,7 +103,7 @@ function M.yank()
   vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
 end
 
-local function map(buf)
+function M.map(buf)
   vim.keymap.set("x", "gy", M.yank, { buffer = buf, desc = "Yank without terminal indent and wrapping" })
 end
 
@@ -110,13 +112,13 @@ function M.setup()
     group = vim.api.nvim_create_augroup("term_yank", { clear = true }),
     desc = "Map gy to yank terminal text without its layout",
     callback = function(ev)
-      map(ev.buf)
+      M.map(ev.buf)
     end,
   })
   -- Terminals opened at startup (e.g. by cnvim) exist before this runs on VeryLazy
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if vim.bo[buf].buftype == "terminal" then
-      map(buf)
+      M.map(buf)
     end
   end
 end

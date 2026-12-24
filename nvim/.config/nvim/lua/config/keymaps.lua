@@ -26,6 +26,12 @@ vim.keymap.set("x", "<C-q>", "<Esc>", { desc = "Exit visual mode" })
 -- <C-q> is a built-in alias for <C-v> (visual block); disable it so an extra press in normal mode is harmless
 vim.keymap.set("n", "<C-q>", "<Nop>", { desc = "Disabled (alias for <C-v>)" })
 
+-- In Claude Code: open its chat as a buffer at the same place. Other apps just get the key.
+vim.keymap.set("t", "<C-o>", function()
+  require("util.claude_transcript").on_ctrl_o()
+  return "<C-o>"
+end, { expr = true, desc = "Claude chat in a buffer" })
+
 -- Move focus to a regular window (not the explorer, quickfix, a float, ...), so a terminal never replaces
 -- or splits a special window. Keeps the terminal in the current tab, which matters because of scope.nvim.
 local function focus_regular_window()
