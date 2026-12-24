@@ -6,6 +6,10 @@ local M = {}
 local POLL_MS = 20
 local MAX_POLLS = 100
 
+-- Longest time the screen stands still for Claude to react to <C-o>, and then for the buffer to open
+local FREEZE_KEY_MS = 300
+local FREEZE_OPEN_MS = 1500
+
 -- Bytes compared per row: Claude wraps the file a bit narrower than its screen, so row ends can differ
 local KEY_LENGTH = 40
 
@@ -170,6 +174,18 @@ function M.on_ctrl_o()
   when(shows_transcript, term, function()
     screens[term] = screen
     send(term, "v")
+  end)
+  -- Neovim doesn't redraw during vim.wait(), so what Claude shows until the buffer opens doesn't flash by.
+  -- Scheduled, so that Claude gets the key first; in a dialog it doesn't show the transcript, hence the shorter wait.
+  vim.schedule(function()
+    local asked = vim.wait(FREEZE_KEY_MS, function()
+      return screens[term] ~= nil
+    end)
+    if asked then
+      vim.wait(FREEZE_OPEN_MS, function()
+        return vim.api.nvim_get_current_buf() ~= term
+      end)
+    end
   end)
 end
 

@@ -155,7 +155,7 @@ local function paint_layout(buf, lines, messages)
   return jobs
 end
 
---- Colors the chat `lines` in `buf`, starting around row `near`. `messages`: from util/claude_markdown.lua
+--- Colors the chat `lines` in `buf`: what is on the screen around row `near` right away, the rest in steps. `messages`: from util/claude_markdown.lua
 function M.apply(buf, lines, near, messages)
   for name, attrs in pairs(GROUPS) do
     vim.api.nvim_set_hl(0, name, attrs)
@@ -170,7 +170,8 @@ function M.apply(buf, lines, near, messages)
     while vim.api.nvim_buf_is_valid(buf) and jobs[n] do
       jobs[n][2]()
       n = n + 1
-      if vim.uv.hrtime() > stop then
+      local visible = jobs[n] and math.abs(jobs[n][1] - near) <= vim.o.lines
+      if not visible and vim.uv.hrtime() > stop then
         vim.defer_fn(step, 1)
         return
       end
