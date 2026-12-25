@@ -138,14 +138,16 @@ local function key(text)
   return (text:gsub("[%s%p]", ""):sub(1, KEY_LENGTH))
 end
 
---- Markdown of Claude's messages in the session file, by key(), oldest first. Those ending in "· summary" on screen are
---- saved as thinking.
-function M.read_messages(path)
+--- Markdown of Claude's messages in the session's `rows` (util/claude_session.lua) up to the one with the uuid `stop`, by
+--- key(), oldest first. Those ending in "· summary" on screen are saved as thinking.
+function M.messages(rows, stop)
   local messages = {}
-  for line in io.lines(path) do
-    local is_message = line:find('"type":"text"', 1, true) or line:find('"type":"thinking"', 1, true)
-    if is_message and line:find('"type":"assistant"', 1, true) then
-      for _, block in ipairs(vim.json.decode(line).message.content) do
+  for _, row in ipairs(rows) do
+    if row.uuid == stop then
+      break
+    end
+    if row.type == "assistant" then
+      for _, block in ipairs(row.message.content) do
         local text = block.text or block.thinking or ""
         if text ~= "" then
           local k = key(text)

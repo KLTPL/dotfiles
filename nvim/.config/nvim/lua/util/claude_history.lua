@@ -8,19 +8,15 @@ local M = {}
 -- Bytes of a message compared to see whether it is in the file already
 local KEY_LENGTH = 40
 
---- Rows of the session from before its last compaction, oldest first, and the results of its tools by call id
-local function read(path)
-  local rows, index, results, boundary = {}, {}, {}, nil
-  for line in io.lines(path) do
-    if line:find('"uuid":"', 1, true) then
-      local row = vim.json.decode(line, { luanil = { object = true, array = true } })
-      rows[#rows + 1] = row
-      index[row.uuid] = #rows
-      boundary = row.subtype == "compact_boundary" and row or boundary
-      if row.toolUseResult then
-        for _, block in ipairs(row.message.content) do
-          results[block.tool_use_id or ""] = row.toolUseResult
-        end
+--- Those of the session's `rows` from before its last compaction, and the results of its tools by call id
+local function before_compaction(rows)
+  local index, results, boundary = {}, {}, nil
+  for i, row in ipairs(rows) do
+    index[row.uuid] = i
+    boundary = row.subtype == "compact_boundary" and row or boundary
+    if row.toolUseResult then
+      for _, block in ipairs(row.message.content) do
+        results[block.tool_use_id or ""] = row.toolUseResult
       end
     end
   end
@@ -201,20 +197,21 @@ local function count_missing(blocks, lines)
   return #blocks
 end
 
---- `lines` of Claude's file, with the older messages of the session file `path` before them. Wrapped at `width`
-function M.extend(lines, path, width)
-  local rows, results = read(path)
-  local blocks = draw(rows, results, width)
+--- Lines of the older messages that the `lines` of Claude's file lack, wrapped at `width`, and the number of lines they
+--- belong after. `rows`: all of the session, from util/claude_session.lua
+function M.missing(lines, rows, width)
+  local older, results = before_compaction(rows)
+  local blocks = draw(older, results, width)
   local missing = count_missing(blocks, lines)
   if missing == 0 then
-    return lines
+    return {}, 0
   end
 
-  local start = 1 -- below Claude's logo and notices
-  while lines[start] and not key(lines[start]) and not vim.startswith(lines[start], "∷ ") do
-    start = start + 1
+  local at = 0 -- Claude's logo and notices
+  while lines[at + 1] and not key(lines[at + 1]) and not vim.startswith(lines[at + 1], "∷ ") do
+    at = at + 1
   end
-  local out = vim.list_slice(lines, 1, start - 1)
+  local out = {}
   for i = 1, missing do
     -- Output of a command belongs to the line above it
     if vim.startswith(blocks[i][1], "  ⎿") and out[#out] == "" then
@@ -229,7 +226,7 @@ function M.extend(lines, path, width)
   if not marked then
     vim.list_extend(out, { "∷ Conversation compacted", "" })
   end
-  return vim.list_extend(out, lines, start)
+  return out, at
 end
 
 return M

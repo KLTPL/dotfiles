@@ -109,36 +109,8 @@ local function map(buf, term)
   require("util.term_yank").map(buf)
 end
 
--- Session file of the Claude process `pid`. Claude's own bookkeeping, so it can be missing
-local function session_file(pid)
-  local config = vim.env.CLAUDE_CONFIG_DIR or vim.fs.normalize("~/.claude")
-  local info = io.open(config .. "/sessions/" .. pid .. ".json")
-  if not info then
-    return nil
-  end
-  local id = vim.json.decode(info:read("*a")).sessionId
-  info:close()
-  return vim.fn.glob(config .. "/projects/*/" .. id .. ".jsonl", true, true)[1]
-end
-
--- Calls `read` with the rest; returns nil and warns with `missing` when Claude's session file can't be read as expected,
--- because the chat is still usable without what comes from there
-local function from_session(missing, read, ...)
-  local ok, result = pcall(read, ...)
-  if ok then
-    return result
-  end
-  vim.notify(missing .. ": can't read Claude's session file\n" .. result, vim.log.levels.WARN)
-end
-
 local function show(term, win, lines, screen, pid)
   local wrap_width = math.max(80, vim.api.nvim_win_get_width(win) - 6) -- Claude's own, measured with v2.1.357
-  local session = session_file(pid)
-  if session then
-    local history = require("util.claude_history")
-    lines = from_session("Older messages not shown", history.extend, lines, session, wrap_width) or lines
-  end
-
   local buf = vim.api.nvim_create_buf(true, true)
   vim.api.nvim_buf_set_lines(buf, 0, -1, true, lines)
   vim.api.nvim_buf_set_name(buf, "claude-transcript-" .. buf)
@@ -156,10 +128,12 @@ local function show(term, win, lines, screen, pid)
   vim.api.nvim_win_call(win, function()
     vim.fn.winrestview({ topline = math.max(top or #lines, 1), lnum = first or #lines, col = 0 })
   end)
+
   vim.schedule(function()
-    local read_messages = require("util.claude_markdown").read_messages
-    local messages = session and from_session("Bold and code not colored", read_messages, session)
-    require("util.claude_colors").apply(buf, lines, first or #lines, messages or {})
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    require("util.claude_older").load(buf, lines, require("util.claude_session").path(pid), wrap_width)
   end)
 end
 
