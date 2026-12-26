@@ -110,7 +110,15 @@ local function draw(rows, results, width)
       add(lines)
     end
   end
-  local function add_prompt(text)
+  -- `content`: text, or a list of blocks when there are pictures in it
+  local function add_prompt(content)
+    local text = content
+    if type(content) == "table" then
+      text = ""
+      for _, block in ipairs(content) do
+        text = text .. (block.type == "text" and block.text or "")
+      end
+    end
     local lines = prompt_lines(text, width)
     if lines then
       add_calls()
@@ -137,14 +145,7 @@ local function draw(rows, results, width)
         end
       end
     elseif row.type == "user" and not row.isMeta and not row.isCompactSummary then
-      local text = content
-      if type(content) == "table" then
-        text = ""
-        for _, block in ipairs(content) do
-          text = text .. (block.type == "text" and block.text or "")
-        end
-      end
-      add_prompt(text)
+      add_prompt(content)
     elseif row.type == "attachment" and row.attachment.type == "queued_command" and row.attachment.humanTurn then
       add_prompt(row.attachment.prompt)
     elseif row.subtype == "local_command" then
