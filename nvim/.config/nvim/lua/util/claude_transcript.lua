@@ -128,6 +128,7 @@ local function show(term, win, lines, screen, pid)
   vim.api.nvim_win_call(win, function()
     vim.fn.winrestview({ topline = math.max(top or #lines, 1), lnum = first or #lines, col = 0 })
   end)
+  require("util.claude_scrollbar").attach(buf)
 
   vim.schedule(function()
     if not vim.api.nvim_buf_is_valid(buf) then
